@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بورتفوليو | يزيد العمرو</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #f8f9fa;
+            --text-color: #212529;
+            --card-bg: #ffffff;
+            --accent-color: #343a40;
+            --nav-bg: rgba(108, 117, 125, 0.95);
+            --border-color: #e9ecef;
+            --secondary-text: #6c757d;
+            --input-bg: #f1f3f5;
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #121212;
+            --text-color: #f8f9fa;
+            --card-bg: #1e1e1e;
+            --accent-color: #e9ecef;
+            --nav-bg: rgba(52, 58, 64, 0.95); 
+            --border-color: #2d2d2d;
+            --secondary-text: #adb5bd;
+            --input-bg: #2d2d2d;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; transition: all 0.3s ease; }
+        body { background-color: var(--bg-color); color: var(--text-color); overflow-x: hidden; }
+        html { scroll-behavior: smooth; }
+
+        nav {
+            position: fixed; top: 15px; left: 50%; transform: translateX(-50%);
+            width: 90%; max-width: 1100px; background: var(--nav-bg);
+            padding: 12px 25px; display: flex; justify-content: space-between; align-items: center;
+            z-index: 9999; border-radius: 50px; backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .nav-links a { margin: 0 15px; text-decoration: none; color: white; font-weight: 600; font-size: 0.9rem; }
+        .controls { display: flex; gap: 10px; }
+        .control-btn {
+            background: rgba(255,255,255,0.15); border: none; width: 40px; height: 40px;
+            border-radius: 50%; cursor: pointer; color: white; display: flex;
+            align-items: center; justify-content: center; font-weight: bold;
+        }
+
+        section { padding: 140px 8% 80px; min-height: 100vh; }
+        .container { max-width: 1100px; margin: 0 auto; text-align: center; }
+        .profile-img {
+            width: 200px; height: 200px; border-radius: 50%;
+            object-fit: cover; border: 6px solid var(--card-bg);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1); margin-bottom: 25px;
+        }
+
+        .skills-grid, .portfolio-grid { display: grid; gap: 25px; margin-top: 50px; }
+        .skills-grid { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+        .portfolio-grid { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+        .skill-card, .work-card { background: var(--card-bg); border-radius: 30px; border: 1px solid var(--border-color); }
+        .skill-card { padding: 40px 20px; }
+        .work-card { overflow: hidden; text-align: right; }
+        [lang="en"] .work-card { text-align: left; }
+        .work-card img { width: 100%; height: 220px; object-fit: cover; }
+        .work-content { padding: 25px; }
+
+        .rating-box {
+            background: var(--card-bg); padding: 50px 30px; border-radius: 40px;
+            border: 1px solid var(--border-color); max-width: 600px; margin: 0 auto;
+        }
+        .stars i { font-size: 2.5rem; color: #ddd; cursor: pointer; margin: 0 5px; }
+        .stars i.active { color: #f1c40f; }
+        .review-form { display: none; margin-top: 30px; text-align: right; }
+        [lang="en"] .review-form { text-align: left; }
+        .review-form input, .review-form textarea {
+            width: 100%; padding: 12px; border-radius: 12px; margin-top: 8px;
+            border: 1px solid var(--border-color); background: var(--input-bg); color: var(--text-color);
+        }
+        .submit-btn {
+            background: var(--accent-color); color: white; border: none; width: 100%;
+            padding: 12px; border-radius: 12px; cursor: pointer; margin-top: 15px; font-weight: bold;
+        }
+        .comment-item {
+            background: var(--card-bg); padding: 15px; border-radius: 15px;
+            margin-top: 15px; border: 1px solid var(--border-color); text-align: right;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        [lang="en"] .comment-item { text-align: left; }
+
+        .socials a { font-size: 1.8rem; margin: 0 10px; color: var(--text-color); opacity: 0.7; }
+        [lang="en"] { direction: ltr; }
+        @media (max-width: 768px) { .nav-links { display: none; } }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="nav-links">
+            <a href="#home" data-ar="الرئيسية" data-en="Home">الرئيسية</a>
+            <a href="#skills" data-ar="مهاراتي" data-en="Skills">مهاراتي</a>
+            <a href="#works" data-ar="أعمالي" data-en="Works">أعمالي</a>
+            <a href="#rating" data-ar="التقييم" data-en="Rating">التقييم</a>
+        </div>
+        <div class="controls">
+            <button class="control-btn" onclick="toggleLanguage()" id="lang-btn">EN</button>
+            <button class="control-btn" onclick="toggleTheme()"><i id="theme-icon" class="fas fa-moon"></i></button>
+        </div>
+    </nav>
+
+    <section id="home">
+        <div class="container">
+            <img src="https://i.postimg.cc/wv0qC7Wc/lqtt-shasht-2025-12-28-210323.png" alt="يزيد" class="profile-img">
+            <h1 data-ar="يزيد بن سليمان العمرو" data-en="Yazeed Sulaiman Al-Amro">يزيد بن سليمان العمرو</h1>
+            <h3 style="color:var(--secondary-text); margin: 15px 0;" 
+                data-ar="طالب للعلم في ثانوية الشيخ محمد بن إبراهيم الخضير" 
+                data-en="Student at Sheikh Mohammed bin Ibrahim Al-Khudair High School">
+                طالب للعلم في ثانوية الشيخ محمد بن إبراهيم الخضير
+            </h3>
+            <div class="socials">
+                <a href="#"><i class="fab fa-x-twitter"></i></a>
+                <a href="#"><i class="fab fa-instagram"></i></a>
+                <a href="#"><i class="fab fa-whatsapp"></i></a>
+            </div>
+        </div>
+    </section>
+
+    <section id="skills" style="background: rgba(0,0,0,0.02)">
+        <div class="container">
+            <h2 data-ar="الخبرات التقنية" data-en="Technical Skills">الخبرات التقنية</h2>
+            <div class="skills-grid">
+                <div class="skill-card"><i class="fas fa-laptop-code fa-3x"></i><h3>HTML & CSS</h3></div>
+                <div class="skill-card"><i class="fab fa-python fa-3x"></i><h3>Python</h3></div>
+                <div class="skill-card"><i class="fab fa-js fa-3x"></i><h3>Javascript</h3></div>
+                <div class="skill-card"><i class="fas fa-robot fa-3x"></i><h3>AI & C++</h3></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="works">
+        <div class="container">
+            <h2 data-ar="معرض أعمالي" data-en="Portfolio">معرض أعمالي</h2>
+            <div class="portfolio-grid">
+                <div class="work-card">
+                    <img src="https://stimg.cc/3rVNYC6q/lqtt-shasht-2025-12-25-232958.png">
+                    <div class="work-content"><h3 data-ar="مشروع أجيال الحاسب" data-en="Computer Generations">مشروع أجيال الحاسب</h3></div>
+                </div>
+                <div class="work-card">
+                    <img src="https://stimg.cc/sXwND7kM/lqtt-shasht-2025-12-25-171717.png">
+                    <div class="work-content"><h3 data-ar="الخريطة الذهنية" data-en="Mind Map">الخريطة الذهنية</h3></div>
+                </div>
+                <div class="work-card">
+                    <img src="https://i.postimg.cc/kMp6Dd6q/lqtt-shasht-2025-12-25-232820.png">
+                    <div class="work-content"><h3 data-ar="مشروع برمجة" data-en="Programming Project">مشروع برمجة</h3></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="rating">
+        <div class="container">
+            <div class="rating-box">
+                <h2 data-ar="شاركنا رأيك" data-en="Your Feedback">شاركنا رأيك</h2>
+                <div class="stars" id="stars">
+                    <i class="fas fa-star" data-value="1"></i><i class="fas fa-star" data-value="2"></i>
+                    <i class="fas fa-star" data-value="3"></i><i class="fas fa-star" data-value="4"></i>
+                    <i class="fas fa-star" data-value="5"></i>
+                </div>
+                <div class="review-form" id="review-form">
+                    <input type="text" id="user-name" placeholder="الاسم الثنائي" data-ar-placeholder="الاسم الثنائي" data-en-placeholder="Full Name">
+                    <textarea id="user-comment" maxlength="180" placeholder="رأيك (180 حرف)" data-ar-placeholder="رأيك (180 حرف)" data-en-placeholder="Your Opinion"></textarea>
+                    <button class="submit-btn" onclick="submitReview()" data-ar="نشر التقييم" data-en="Post Review">نشر التقييم</button>
+                </div>
+                <div id="comments-container" style="margin-top:30px;"></div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // --- إعدادات Firebase الخاصة بيزيد التي تم نسخها ---
+        const firebaseConfig = {
+            apiKey: "AIzaSyD_kVprkfglmasxfOpaDq9AZDmtTqlPEdQ",
+            authDomain: "yazeed-profile.firebaseapp.com",
+            projectId: "yazeed-profile",
+            storageBucket: "yazeed-profile.firebasestorage.app",
+            messagingSenderId: "844513867566",
+            appId: "1:844513867566:web:fce69b5d290f40b88a6cbf",
+            measurementId: "G-6HSPDSPE5F"
+        };
+        
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        let currentLang = 'ar';
+        let selectedStars = 0;
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'ar' ? 'en' : 'ar';
+            document.documentElement.lang = currentLang;
+            document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+            document.getElementById('lang-btn').innerText = currentLang === 'ar' ? 'EN' : 'AR';
+            document.querySelectorAll('[data-ar]').forEach(el => {
+                if(el.placeholder) el.placeholder = el.getAttribute(`data-${currentLang}-placeholder`);
+                else el.innerText = el.getAttribute(`data-${currentLang}`);
+            });
+        }
+
+        function toggleTheme() {
+            document.body.toggleAttribute('data-theme');
+            document.getElementById('theme-icon').className = document.body.hasAttribute('data-theme') ? 'fas fa-sun' : 'fas fa-moon';
+        }
+
+        document.querySelectorAll('#stars i').forEach(star => {
+            star.addEventListener('click', () => {
+                selectedStars = star.dataset.value;
+                document.querySelectorAll('#stars i').forEach(s => s.classList.toggle('active', s.dataset.value <= selectedStars));
+                document.getElementById('review-form').style.display = 'block';
+            });
+        });
+
+        function submitReview() {
+            const name = document.getElementById('user-name').value;
+            const comment = document.getElementById('user-comment').value;
+            if(!name || !comment) return alert("يرجى إكمال البيانات");
+
+            database.ref('reviews').push({ name, comment, stars: selectedStars })
+            .then(() => {
+                document.getElementById('user-name').value = "";
+                document.getElementById('user-comment').value = "";
+                alert("تم إرسال تقييمك بنجاح!");
+            }).catch(err => {
+                alert("خطأ: تأكد من تفعيل قواعد القراءة والكتابة (Rules) في Firebase");
+            });
+        }
+
+        // جلب التعليقات من Firebase وعرضها للكل
+        database.ref('reviews').on('value', snap => {
+            const container = document.getElementById('comments-container');
+            container.innerHTML = "";
+            const data = snap.val();
+            if(data) Object.values(data).reverse().forEach(r => {
+                container.innerHTML += `<div class="comment-item"><b>${r.name}</b> (${"⭐".repeat(r.stars)})<br>${r.comment}</div>`;
+            });
+        });
+    </script>
+</body>
+</html>
